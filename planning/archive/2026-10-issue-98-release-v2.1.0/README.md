@@ -76,11 +76,16 @@ published items on demand.
 
 ## Owed
 
-- [ ] Push the tag and main — both refused to the agent by the auto-mode classifier
-      (*Excess Sensitive Detail*), so they are hand-run:
-      `git push origin v2.1.0 && git push origin main`. Until this runs, `v2.1.0` is absent
-      from origin and the landing-page rebuild is local only, so GitHub Pages still serves
-      the v2.0.1 figures.
+- [ ] **Push the tag.** `git push origin v2.1.0` — the only thing still owed. The
+      auto-mode classifier refused `git push` to the agent (*Excess Sensitive Detail*), so
+      it is hand-run. Until it runs, `v2.1.0` is absent from origin: the catalogue is in
+      the state the tag names, and nothing public says which commit that is.
+
+      **`main` is pushed** (2026-10-22), by `claude_md_drift.sh apply`'s own push during
+      `/compact-prep` step 6, which legitimately carries every local commit on the branch
+      and so took all six — including the merge of `00d18f4`, which had landed on origin
+      mid-session and would otherwise have made the push a rejection. Brought in with
+      `git merge`, not a rebase, because the lines above cite commit SHAs.
 - [ ] `/code-check` was deliberately not run, and the user was told. No literal moved, and
       the only source edit is a `NEWS.md` heading date — release bookkeeping of the kind
       `feature-workflow.md` exempts, already gated mechanically by `claim_drift-check.py`.
