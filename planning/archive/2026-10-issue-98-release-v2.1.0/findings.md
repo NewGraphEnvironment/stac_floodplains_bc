@@ -20,12 +20,12 @@ release is actually cut from.
 | main | clean at `2f3e0f5` |
 | live collection version | `2.0.1`, licence `CC-BY-4.0` |
 | AWS | `arn:aws:iam::414155577829:user/airvine`, bucket lists |
-| geoserv | `root@geopro` answers; `uv run pypgstac` resolves under `/opt/geoserv/scripts` |
+| catalogue host | `<user>@<host>` answers; `uv run pypgstac` resolves under `/opt/geoserv/scripts` |
 | upstream `../floodplains/data` | unmoved since 2026-10-18 22:00; floodplains HEAD `2fe7a74` |
 | `NEWS.md` top entry | `## v2.1.0 (unreleased)`, complete |
 | `RETIRED_ITEMS` | empty — no retraction in this release |
 
-A bare `ssh root@geopro 'command -v pypgstac'` reports `PYPGSTAC_MISSING`: it is reached
+A bare `ssh <user>@<host> 'command -v pypgstac'` reports `PYPGSTAC_MISSING`: it is reached
 through `PATH=/root/.local/bin` and `cd /opt/geoserv/scripts`, as `item_register.sh` does.
 `uv run pypgstac version` from a probe fails with `psycopg_pool.PoolTimeout` because the
 probe sources no `/opt/geoserv/.env` — that is the probe, not the stack.

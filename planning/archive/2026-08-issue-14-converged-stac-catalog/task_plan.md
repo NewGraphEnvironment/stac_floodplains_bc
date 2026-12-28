@@ -1,7 +1,7 @@
 # Task: Adopt the converged stac-catalog system (#14)
 
 Publishing this catalog ends with a manual incantation borrowed from `rtj` — `scp` a script to
-`root@geopro`, then `ssh` and run it. Registration is tribal knowledge living outside this repo,
+`<user>@<host>`, then `ssh` and run it. Registration is tribal knowledge living outside this repo,
 nothing here validates items before they go live, and there is no repo-owned way to *remove* an item.
 
 **The defect that matters most is an ordering bug.** `05_stac_register.py:213` already validates and
@@ -19,7 +19,7 @@ its `DELETE` and its load the collection serves **zero items**. Upsert removes t
 | Rebuild | **Split** — release must not require the 908 MB `$FLOODPLAINS_DATA` tree. |
 | Location | **Flat `scripts/`**, not `scripts/config/`. |
 | Reaping | **Upsert + verify + explicit unregister.** Never auto-delete. |
-| Host | `HOST="${GEOSERV_HOST:-root@geopro}"`. |
+| Host | `HOST="${GEOSERV_HOST:-<user>@<host>}"`. |
 | First run | **Dry-run against a throwaway `stac-floodplains-bc-test` collection.** |
 | PR split | **Two PRs.** PR 1 = Phase 0. PR 2 = Phases 1–5. |
 
@@ -97,7 +97,7 @@ its `DELETE` and its load the collection serves **zero items**. Upsert removes t
       `${POSTGRES_PASSWORD}` remote); `$$` dollar-quoting survives into valid SQL; injection guard
       rejects `;`-bearing ids; usage guards exit 1; local temp cleaned by trap; the remote
       count-guard logic refuses a simulated 12-of-17 truncation.
-- [x] **Unblocked:** `ssh root@geopro` was `Permission denied (publickey)` from the M1 — already
+- [x] **Unblocked:** `ssh <user>@<host>` was `Permission denied (publickey)` from the M1 — already
       diagnosed as **an internal issue** (open since 2026-07-19; the same gap forced stac-dem-bc's
       registration onto the M4 on 2026-07-18). Fixed via that issue's step 1, appending the M1 key
       to geopro's root `authorized_keys` from the M4. The durable `ssh_key_ids` fix stays open

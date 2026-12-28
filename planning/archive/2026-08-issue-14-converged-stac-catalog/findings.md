@@ -2,7 +2,7 @@
 
 ## Issue context
 
-Registration currently ends with `scp` + `ssh root@geopro` running rtj's
+Registration currently ends with `scp` + `ssh <user>@<host>` running rtj's
 `stac_register-pypgstac.sh`. Issue #14 proposes adopting the stac_uav_bc system (#16, #18):
 repo-owned registration, a validation gate, versioned releases, a retraction flow, and `noun_verb`
 script naming. Related: stac_dem_bc#27, floodplains#32.
@@ -47,7 +47,7 @@ Transport: compact item JSONs to NDJSON locally in **one** python process, pipe 
 - **The 9 MB item corruption is already fixed** — rtj commit `5719f8c` added temp-file-per-job plus a
   count guard. It is history, not a live justification for anything.
 - **`stac_airphoto_bc/scripts/run_pipeline.sh:32` is not a stale, divergent IP.** It is
-  `root@146.190.12.8`, byte-identical to uav's, and `dig +short images.a11s.one` still returns it.
+  `<user>@<host>`, byte-identical to uav's, and `dig +short images.a11s.one` still returns it.
   The real argument for `geopro` is **transport**: the public IP is gated by the DO firewall's
   `ssh_allowed_ips` (`rtj/env/do/prod/geoserv/main.tf:51`), while the Tailscale node name works from
   anywhere on the tailnet and survives a droplet rebuild.

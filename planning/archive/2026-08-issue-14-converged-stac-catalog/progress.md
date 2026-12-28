@@ -11,7 +11,7 @@
   can never pass without git tags, an un-fielded search that downloads 38 MB) and two silent-success
   traps (validate-passes-on-zero, truncated-ssh-exits-0).
 - Seven decisions settled with the user: scope (items 1/2/4/5, defer 3), hybrid naming, split
-  rebuild from publish, flat `scripts/`, upsert + explicit unregister, `${GEOSERV_HOST:-root@geopro}`,
+  rebuild from publish, flat `scripts/`, upsert + explicit unregister, `${GEOSERV_HOST:-<user>@<host>}`,
   dry-run on a throwaway collection, two PRs.
 - Created branch `14-adopt-the-converged-stac-catalog-system` off main.
 
@@ -35,7 +35,7 @@
   rendering, injection guard, simulated truncation).
 
 ### BLOCKED — no SSH access to geopro from this machine
-- `ssh root@geopro` → `Permission denied (publickey)`. The M1 offers `id_rsa` and `id_ed25519`;
+- `ssh <user>@<host>` → `Permission denied (publickey)`. The M1 offers `id_rsa` and `id_ed25519`;
   geopro's root rejects both. We reach sshd (`Authentications that can continue: publickey`), so
   the tailnet path and the DO firewall are fine — this is purely key authorization, and it is why
   the last reload was run from the M4.
