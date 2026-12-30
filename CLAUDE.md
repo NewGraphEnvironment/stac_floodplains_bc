@@ -1446,7 +1446,7 @@ A `warning =` handler is not a filter: it replaces the whole expression.
 `expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**.
 
 ### `cli` reads `{.name}` as a STYLE, not a variable, and a fold can swallow an interpolation
-Three ways a `cli` message misleads: two lose a value, one runs code.
+A `cli` message can lose a value or run code.
 
 ### `[[` on a named ATOMIC vector with an absent key is an error, not `NULL`
 A list returns `NULL` for a missing `[[` key.
@@ -2643,6 +2643,9 @@ Place each site by the river it joins and the nearest town with a compass direct
 
 ### Write each article to stand alone
 Describe each method, bar and comparison on its own terms, never by a sibling article, and carry the sentence the reader needs rather than the sibling's figure or paragraph.
+
+### Organize several articles as hubs and spokes
+When a package has more than one article, answer each question briefly in a hub, link it to the spoke with the full story, and link the spoke back.
 
 ### A number says what it is of, in the sentence that carries it
 Write a difference of two shares in percentage points, and a transformed value as what it means.
