@@ -102,7 +102,7 @@ root-source syncs (assets, then JSON), not one — the control's expectation was
 
 ## Phase 5 preflight (read-only, 2026-09-02 04:3x UTC)
 
-AWS identity resolves; `ssh root@geopro` reachable. Live `bulk_co_ff04` vs the tree rebuilt on
+AWS identity resolves; `ssh <user>@<host>` reachable. Live `bulk_co_ff04` vs the tree rebuilt on
 this branch — **every asset differs**, not only the COGs:
 
 | asset | live size | built size | note |
