@@ -4,7 +4,7 @@
 #
 # Usage:
 #   scripts/collection_register.sh data/stac/collection.json
-#   GEOSERV_HOST=root@1.2.3.4 scripts/collection_register.sh data/stac/collection.json
+#   STACS_HOST=<user>@<host> scripts/collection_register.sh data/stac/collection.json
 #
 # Idempotent: re-registering an existing collection updates it in place.
 #
@@ -13,7 +13,9 @@
 # and gets away with it only because its collection already exists.)
 set -euo pipefail
 
-HOST="${GEOSERV_HOST:-root@geopro}"   # see item_register.sh for why not the IP
+# The ssh target: GEOSERV_HOST for one run, else STACS_HOST. No default; see item_register.sh.
+HOST="${GEOSERV_HOST:-${STACS_HOST:-}}"
+[ -n "$HOST" ] || { echo "ERROR: no STAC host: set STACS_HOST (or GEOSERV_HOST) to its ssh target, <user>@<host>" >&2; exit 1; }
 DB=stac
 
 [ $# -eq 1 ] || { echo "usage: $(basename "$0") collection.json" >&2; exit 1; }

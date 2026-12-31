@@ -9,7 +9,7 @@
 #
 # Usage:
 #   scripts/item_register.sh item.json [item.json ...]
-#   GEOSERV_HOST=root@1.2.3.4 scripts/item_register.sh item.json
+#   STACS_HOST=<user>@<host> scripts/item_register.sh item.json
 #
 # Upsert is idempotent: re-registering an existing item is harmless. It is also
 # additive — an item dropped from the build is NOT removed here. Use
@@ -20,10 +20,12 @@
 #   piped into: docker exec -i geoserv-db psql -U stac -d stac
 set -euo pipefail
 
-# Tailscale node name, not the public IP: the reserved IP changes on a droplet
-# rebuild and public SSH is gated by the DO firewall's ssh_allowed_ips, whereas
-# the node name works from anywhere on the tailnet. Override for off-tailnet use.
-HOST="${GEOSERV_HOST:-root@geopro}"
+# The ssh target of the STAC host. STACS_HOST is the variable the stacs CLI reads too, set once
+# per machine; GEOSERV_HOST wins over it, for pointing one run somewhere else. No default, so a
+# run with neither stops here. Use a name rather than the server's public IP, which changes on a
+# rebuild and is not open to ssh from everywhere.
+HOST="${GEOSERV_HOST:-${STACS_HOST:-}}"
+[ -n "$HOST" ] || { echo "ERROR: no STAC host: set STACS_HOST (or GEOSERV_HOST) to its ssh target, <user>@<host>" >&2; exit 1; }
 DB=stac                  # stac-floodplains-bc lives in the default stac db
 # Only used in the closing verify hint — the collection an item lands in comes from
 # the item's own `collection` field, not from here.

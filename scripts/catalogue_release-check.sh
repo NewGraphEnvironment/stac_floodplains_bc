@@ -57,6 +57,9 @@
 #                  the only failure mode and not even the likely one: rewriting an href is
 #                  what pgstac does to a link it keeps
 #  9i  verify      the API dropping the rel=derived_from link -> refused
+#  24  host        neither STACS_HOST nor GEOSERV_HOST -> refused with no aws and no ssh call;
+#                  STACS_HOST alone is used; GEOSERV_HOST wins over it. The same for each of
+#                  the three register/unregister scripts run on its own
 #  9k  verify      the API dropping a deprecation marker -> refused (#26)
 #  9m  verify      retracting a marked item under --allow-retract does NOT fail the
 #                  release — the one line covering the served-set intersection
@@ -445,12 +448,15 @@ LIVELIC=""
 BUCKETLIC=""
 LIVEDEP=""
 BUCKETSHAPE=""
+# The two host variables, always passed, so the developer's own saved value never reaches a case.
+GSHOST="check@release.example.org"
+SHOST=""
 RC=0
 run_release() {
   : > "$LOG"; : > "$SSHIN"; rm -f "$WORK/search_count"
   set +e
   ( cd "$TREPO" && PATH="$BIN:$PATH" SHIM_LOG="$LOG" COUNTER="$WORK/search_count" \
-      SSH_STDIN_LOG="$SSHIN" FIXTURE_ROOT="$STAC" \
+      SSH_STDIN_LOG="$SSHIN" FIXTURE_ROOT="$STAC" GEOSERV_HOST="$GSHOST" STACS_HOST="$SHOST" \
       STAC_DIR="$STAC" RAW_DIR="$RAW" BUCKET="$BUCKET" COLLECTION="$COLL" \
       FAKE_LIVE_IDS="$LIVE" FAKE_LIVE_IDS_AFTER="$LIVE_AFTER" FAKE_LIVE_IDS_FINAL="$LIVE_FINAL" \
       FAKE_GONE_IDS="$GONE" FAKE_BUCKET_ONLY_IDS="$BUCKETONLY" FAKE_BUCKET_GARBLED="$GARBLED" \
@@ -501,6 +507,9 @@ n_cp()         { awk -F'\t' -v s="$1" -v d="$2" '$1=="aws" && $3=="cp" && $4==s 
 # read line numbers rather than counts.
 line_json_sweep() { awk -F'\t' '$1=="aws" && $3=="sync" { for (i=1;i<=NF;i++) if ($i=="--include" && $(i+1)=="*.json") print NR }' "$LOG" | tail -1; }
 line_coll_cp()    { awk -F'\t' -v d="s3://$BUCKET/collection.json" '$1=="aws" && $3=="cp" && $5==d { print NR }' "$LOG" | tail -1; }
+n_ssh()        { awk -F'\t' '$1=="ssh"' "$LOG" | grep -c . || true; }
+# Every ssh target the run used, each once: the first argument that is not an option or its value.
+ssh_targets()  { awk -F'\t' '$1=="ssh" { for (i=2;i<=NF;i++) { if ($i=="-o") { i++; continue } print $i; break } }' "$LOG" | sort -u; }
 n_aws_naming() { awk -F'\t' -v x="$1" '$1=="aws" && index($0, x)' "$LOG" | grep -c . || true; }
 n_load_coll()  { awk -F'\t' '$1=="ssh" && index($0, "load collections")' "$LOG" | grep -c . || true; }
 n_load_items() { awk -F'\t' '$1=="ssh" && index($0, "load items")' "$LOG" | grep -c . || true; }
@@ -769,6 +778,42 @@ run_release
 expect_eq "exit 0" "$RC" 0
 expect_out "the release tag was the one read" "release v$TVERSION: HEAD at v$TVERSION"
 tgit tag -d zz-note >/dev/null
+
+echo "case 24: the STAC host comes from the environment, and a run with none stops first"
+GSHOST=""; SHOST=""
+run_release;                                        refused "no host in either variable"
+expect_out "names the variable" "set STACS_HOST"
+expect_eq "and no ssh was tried" "$(n_ssh)" 0
+GSHOST=""; SHOST="saved@stac.example.org"
+run_release
+expect_eq "STACS_HOST alone: exit 0" "$RC" 0
+expect_eq "STACS_HOST alone: every ssh went to it" "$(ssh_targets)" "saved@stac.example.org"
+GSHOST="run@stac.example.org"
+run_release
+expect_eq "both set: exit 0" "$RC" 0
+expect_eq "both set: every ssh went to GEOSERV_HOST" "$(ssh_targets)" "run@stac.example.org"
+# The three scripts it calls are run by hand too, so each is driven on its own.
+run_host() { # script arg -> one of the register/unregister scripts, under the same shims
+  : > "$LOG"; : > "$SSHIN"
+  set +e
+  ( cd "$TREPO" && PATH="$BIN:$PATH" SHIM_LOG="$LOG" SSH_STDIN_LOG="$SSHIN" COLLECTION="$COLL" \
+      GEOSERV_HOST="$GSHOST" STACS_HOST="$SHOST" bash "scripts/$1" "$2" ) > "$OUT" 2>&1 < /dev/null
+  RC=$?
+  set -e
+}
+for pair in "collection_register.sh $STAC/collection.json" "item_register.sh $STAC/aaaa_ch_ff04.json" \
+            "item_unregister.sh aaaa_ch_ff04"; do
+  s=${pair%% *}; a=${pair#* }
+  GSHOST=""; SHOST=""; run_host "$s" "$a"
+  expect_eq "$s, neither set: refused" "$([ "$RC" -ne 0 ] && echo nonzero)" nonzero
+  expect_out "$s names the variable" "set STACS_HOST"
+  expect_eq "$s, neither set: no ssh" "$(n_ssh)" 0
+  SHOST="saved@stac.example.org"; run_host "$s" "$a"
+  expect_eq "$s, STACS_HOST alone" "$RC $(ssh_targets)" "0 saved@stac.example.org"
+  GSHOST="run@stac.example.org"; run_host "$s" "$a"
+  expect_eq "$s, both set" "$RC $(ssh_targets)" "0 run@stac.example.org"
+done
+GSHOST="check@release.example.org"; SHOST=""
 echo aaaa > "$RAW/PARTIAL_STAGE"
 
 echo "case 3f: the PARTIAL_STAGE interlock still refuses a full release"
@@ -994,6 +1039,10 @@ allow = {
     # something specific to its own arm (a named message, n_delete, or the step-6 banner's
     # absence), so the shared phrase is never the only evidence
     "RELEASE INCOMPLETE",
+    # the release and the scripts it calls refuse a missing host in the same words. Case 24
+    # drives each on its own and pairs the phrase with a count of the ssh calls, and the release
+    # refuses before it can call one of the others
+    "set STACS_HOST",
 }
 pats = set(re.findall(r'expect_out\s+"[^"]*"\s+"([^"]*)"', open(check).read()))
 msgs = []

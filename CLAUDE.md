@@ -601,9 +601,10 @@ with the no-change diagonal held back, because no-change is ~91% of valid cells.
 
 **Repo-owned since #14** — `catalogue_release.sh` registers over SSH with `pypgstac`, which the
 server build installs on the host. The API is deliberately read-only (transactions extension off,
-`POST` returns 405), so writes go through `pypgstac` rather than the API. Host is
-`$GEOSERV_HOST`, whose default in the script is a host name rather than an IP, because the IP
-changes on a server rebuild.
+`POST` returns 405), so writes go through `pypgstac` rather than the API. The host's ssh
+target is `$STACS_HOST` (`<user>@<host>`), set once per machine, and no setting or script here names it;
+`$GEOSERV_HOST` wins over it for one run. With neither set, each script stops before it writes
+anything. Give it a host name rather than an IP, because the IP changes on a server rebuild.
 
 Registration is an **upsert**: nothing is deleted implicitly, and there is no window where the
 collection serves zero items. An item dropped from a build therefore stays live unless something
