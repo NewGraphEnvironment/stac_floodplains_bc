@@ -691,7 +691,8 @@ the collection id, or the licence each exits 1 naming the arm that fired.
 | `NO_PIN=1` | Disables the GeoPackage timestamp pin in `gpkg_determinism-check.R` only — the cold path that proves the check can fail | safe (check only) |
 | `ITEM=<item_id>` | Which staged item `gpkg_determinism-check.R` and `style_determinism-check.py` exercise (default `sloc_all_ff04`, the smallest) | safe |
 | `AREA=<wsg>` | Which upstream area `stage_years-check.R` builds its sandbox from (default `bulk`). Its scenario comes from that area's own `primary_scenario`, and the mutated years from its own record, so `AREA=bulk` exercises the reconciliation guard against a whole-network annual span rather than only a three-year one. A group declaring `targets:` is skipped out loud — the arms drive one scenario. The `meta.json` digest pin is `ufra_ch_ff04`'s and now skips permanently — floodplains#125 moved ufra to `all_ff04`, so no build produces that item; see the comment beside the pin | safe (check only) |
-| `GEOSERV_HOST` | Overrides the catalog host (default `root@geopro`, the tailnet node name) | safe |
+| `STACS_HOST` | The STAC host's ssh target, `<user>@<host>`. Required by `catalogue_release.sh` and the three register/unregister scripts, which stop before doing anything when neither it nor `GEOSERV_HOST` is set. Set it once per machine: the `stacs` CLI reads the same variable | safe |
+| `GEOSERV_HOST` | The same, for one run: it wins over `STACS_HOST` | safe |
 | `ALLOW_SKIPPED=1` | Suppresses the `PARTIAL_STAGE` marker when a rostered group was skipped (not modelled yet) | **disables an interlock** |
 
 The last one exists for deliberate one-off cases and **persists for the whole shell if exported**,

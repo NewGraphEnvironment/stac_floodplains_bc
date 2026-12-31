@@ -5,7 +5,7 @@
 #
 # Usage:
 #   scripts/item_unregister.sh <item-id> [<item-id>...]
-#   GEOSERV_HOST=root@1.2.3.4 scripts/item_unregister.sh <item-id>
+#   STACS_HOST=<user>@<host> scripts/item_unregister.sh <item-id>
 #
 # Idempotent: an id that is not registered warns and continues (exit 0).
 #
@@ -13,7 +13,9 @@
 # retraction recipe in scripts/README.md.
 set -euo pipefail
 
-HOST="${GEOSERV_HOST:-root@geopro}"   # see item_register.sh for why not the IP
+# The ssh target: GEOSERV_HOST for one run, else STACS_HOST. No default; see item_register.sh.
+HOST="${GEOSERV_HOST:-${STACS_HOST:-}}"
+[ -n "$HOST" ] || { echo "ERROR: no STAC host: set STACS_HOST (or GEOSERV_HOST) to its ssh target, <user>@<host>" >&2; exit 1; }
 DB=stac
 # Overridable so a throwaway collection can be torn down with the same tool. The
 # delete is ALWAYS scoped to this value — never let it be empty, or delete_item

@@ -5,7 +5,7 @@
 #   bash scripts/catalogue_release.sh
 #   bash scripts/catalogue_release.sh --allow-retract     # deliberate item removal
 #   bash scripts/catalogue_release.sh --only bulk_all_ff04 # republish ONE item (pilot)
-#   GEOSERV_HOST=root@1.2.3.4 bash scripts/catalogue_release.sh
+#   STACS_HOST=<user>@<host> bash scripts/catalogue_release.sh
 #
 # --only <item_id> republishes one existing item: its assets, its JSON, its pgstac row.
 # It NEVER publishes collection.json — a partial build's collection describes only the
@@ -18,7 +18,8 @@
 # --only re-hashes that item's assets; correct, just slow. Proven by
 # scripts/catalogue_release-check.sh, which runs this script against shims.
 #
-# Requires: data/stac (built by run_pipeline.sh), AWS credentials, SSH to geopro.
+# Requires: data/stac (built by run_pipeline.sh), AWS credentials, SSH to the STAC host
+# ($STACS_HOST, its ssh target; $GEOSERV_HOST wins when both are set).
 # Does NOT require $FLOODPLAINS_DATA — rebuild and publish are separate, so a
 # release can be cut from any machine with creds and tailnet access, not only the
 # one holding the 900 MB source tree.
@@ -39,7 +40,10 @@ API_ROOT=https://images.a11s.one
 API="$API_ROOT/collections/$COLLECTION"
 STAC_DIR="${STAC_DIR:-data/stac}"
 RAW_DIR="${RAW_DIR:-data/raw}"
-HOST="${GEOSERV_HOST:-root@geopro}"
+# Asked first, so a run with no host is told which variable to set. The ssh check below would
+# stop it too, before the first write, but could only say that it cannot reach an empty name.
+HOST="${GEOSERV_HOST:-${STACS_HOST:-}}"
+[ -n "$HOST" ] || { echo "ERROR: no STAC host: set STACS_HOST (or GEOSERV_HOST) to its ssh target, <user>@<host>" >&2; exit 1; }
 S3_BASE="https://$BUCKET.s3.us-west-2.amazonaws.com"   # the shape item_create.py emits
 
 # The provenance floor (#32): EXACTLY how many items carry provenance at all in the
@@ -1190,8 +1194,8 @@ if [ "$n_retired" -gt 0 ]; then
   # interpolating it, always scopes pgstac.delete_item to one collection (the one-arg form
   # reaches into the sibling collections in this same database), and is idempotent.
   #
-  # COLLECTION and GEOSERV_HOST passed explicitly because neither is exported: without them
-  # the subscript falls back to its own defaults, so a release pointed at a throwaway
+  # COLLECTION and GEOSERV_HOST passed explicitly because neither need be exported: without them
+  # the subscript would take its own default collection, so a release pointed at a throwaway
   # collection — which this script's own header documents — would delete from the real one.
   #
   # Only the ids actually LIVE. The literal may legitimately name one the preflight reported
