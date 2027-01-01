@@ -205,7 +205,7 @@ def write_rat_sidecar(raster: Path, rows: list[tuple]) -> None:
 
     This is an INTERMEDIATE, never a published asset. 03_cog.py's CreateCopy absorbs it
     into the COG's own `GDAL_METADATA` tag (GDAL 3.12+), so the labels ship inside the
-    `.tif` and a sidecar would be redundant — which matters because geoserv's titiler sets
+    `.tif` and a sidecar would be redundant — which matters because the server's titiler sets
     `CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.TIF,.tiff"` and could never fetch one.
     catalogue_release.sh excludes `*.aux.xml` from the sync for the same reason.
 

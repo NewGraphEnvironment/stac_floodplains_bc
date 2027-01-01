@@ -47,7 +47,7 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 CLASSES = REPO / "data" / "raw" / "classes.json"
 OUT = REPO / "styles"
 
-# Written into the qml header. Matches the rfp style store so the two families
+# Written into the qml header. Matches the style store our QGIS projects use, so the two families
 # load without a version-upgrade prompt.
 QGIS_VERSION = "4.2.1-Belém do Pará"
 

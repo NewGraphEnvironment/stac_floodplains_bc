@@ -373,7 +373,7 @@ ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" true 2>/dev/null \
 
 # Registration is upsert-only, so an item dropped from the build is NOT removed
 # from the API. Detect that here and make the operator act on it deliberately —
-# auto-deleting from local state is how rtj's loader can empty the collection.
+# auto-deleting from local state is how a reload job can empty the collection.
 live_ids=$(fetch_live_ids) \
   || { echo "Could not read the live collection — refusing to publish blind." >&2; exit 1; }
 n_live=$(printf '%s\n' "$live_ids" | grep -c . || true)
@@ -468,7 +468,7 @@ added=$(comm -13 <(printf '%s\n' "$live_ids") <(printf '%s\n' "$local_ids") || t
 
 # --skip-sync + an item this build ADDS. The flag means "the bytes are already on S3", which a
 # new item makes false: step 2+3 would upload collection.json and nothing else, publishing a
-# document that links objects that do not exist. rtj's reload-from-S3 reads exactly those
+# document that links objects that do not exist. The server's reload-from-S3 reads exactly those
 # links, DELETEs every row of the collection, then 404s and aborts — the stac-dem-bc outcome,
 # on a bucket with versioning Suspended. It also survives a FAILED release, because the
 # collection `cp` happens at step 2+3 and the probe that might notice is at step 5.
@@ -787,7 +787,7 @@ if [ -n "$SKIP_SYNC" ]; then
   if [ -z "$ONLY" ]; then
     # The one document a full release always changes is the collection, which preflight
     # just stamped. Registering it without syncing it would leave the bucket copy
-    # unversioned, and rtj's reload-from-S3 would then silently revert the version the
+    # unversioned, and the server's reload-from-S3 would then silently revert the version the
     # API serves. One object, so keeping bucket and API in agreement costs nothing.
     aws s3 cp "$STAC_DIR/collection.json" "s3://$BUCKET/collection.json"
   fi
@@ -832,14 +832,14 @@ aws s3 sync "$STAC_DIR" "s3://$BUCKET" \
 echo ""
 echo "=== 3: SYNC JSON ==="
 # After the assets, so a document never references an object that has not landed.
-# Also keeps the bucket authoritative: rtj's stac_register-all.sh still reloads this
+# Also keeps the bucket authoritative: the reload job managed outside this repo still reloads this
 # collection from S3, and that must be a no-op rather than a silent revert.
 #
 # TWO calls, and the ORDER is the point: the items first, collection.json last, never one
 # sync over both. `aws s3 sync` parallelises its uploads and guarantees nothing about the
 # order within a pass, so a pass that happened to put collection.json up and then failed —
 # network, credentials, a Ctrl-C — left the bucket's collection linking item documents that
-# do not exist. rtj's reload-from-S3 reads exactly those `rel: item` hrefs, DELETEs every row
+# do not exist. The server's reload-from-S3 reads exactly those `rel: item` hrefs, DELETEs every row
 # of the collection, and only then discovers one of them 404s: it aborts, and the collection
 # serves nothing. Its own script records that happening to stac-dem-bc.
 #
@@ -1076,7 +1076,7 @@ else
   echo "  live collection version is '$live_version', but this release is v$VERSION" >&2
   fail=1
 fi
-# The bucket copy must carry the same stamp. rtj's stac_register-all.sh can reload this
+# The bucket copy must carry the same stamp. The server's reload job can reload this
 # collection FROM S3, and that is harmless only while bucket and API agree — a stamp that
 # reached pgstac but not the bucket would be reverted by that reload, silently.
 if [ -z "$ONLY" ]; then
@@ -1094,7 +1094,7 @@ fi
 # data, and it is the last thing in this pipeline that is not yet evidence: item_validate.py
 # proved the bytes on disk, and everything between here and there — the sync, pypgstac, the
 # API's own serialiser — is a place they could be lost. Both surfaces, for the same reason
-# the version stamp checks both: rtj's stac_register-all.sh can reload this collection from
+# the version stamp checks both: the server's reload job can reload this collection from
 # S3, which is harmless only while bucket and API agree.
 #
 # Full release only. --only never publishes collection.json, so there is nothing here it

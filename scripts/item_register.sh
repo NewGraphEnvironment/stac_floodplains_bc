@@ -1,5 +1,5 @@
 #!/bin/bash
-# Register STAC item JSONs into the pgstac database on the geoserv droplet.
+# Register STAC item JSONs into the pgstac database on the STAC host.
 #
 # The public API at images.a11s.one is read-only (transactions extension off, POST
 # returns 405 — deliberate), so items are loaded with pypgstac, which the server
@@ -57,8 +57,8 @@ echo "registering $N item(s) ($(wc -c < "$TMP" | tr -d ' ') bytes) into $DB on $
 # output. \$ escapes expand remotely; $N and $DB expand locally.
 # Per-run remote temp file: a fixed /tmp path means a second concurrent run can
 # truncate this one's payload after its count guard passed but before pypgstac has
-# finished reading — partial load, exit 0. Same shared-file class CLAUDE.md records
-# from rtj's loader with these very items.
+# finished reading — partial load, exit 0. Seen with
+# an earlier loader and these very items.
 #
 # Password goes in PGPASSWORD, not the DSN: a password inside --dsn sits in argv and
 # is readable via `ps aux` on the droplet for the whole multi-minute load.

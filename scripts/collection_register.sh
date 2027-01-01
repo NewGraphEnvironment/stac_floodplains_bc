@@ -1,5 +1,5 @@
 #!/bin/bash
-# Register the STAC collection document into pgstac on the geoserv droplet.
+# Register the STAC collection document into pgstac on the STAC host.
 # Sibling to item_register.sh — same SSH transport, `load collections` instead.
 #
 # Usage:

@@ -1329,7 +1329,7 @@ def check_cog_tags(base: Path) -> list[str]:
 # TIFF tag 42112 is GDAL's own metadata tag, and since GDAL 3.12 it carries the Raster
 # Attribute Table. This is where the class labels have to live for them to reach a consumer
 # that only ever fetches the `.tif` — which is every consumer this collection has, because
-# geoserv's titiler restricts fetches to `.tif` and would never see a `.aux.xml`.
+# the server's titiler restricts fetches to `.tif` and would never see a `.aux.xml`.
 GDAL_METADATA_TAG = 42112
 
 # Absolute expected row counts, per asset kind. Named here rather than derived from
