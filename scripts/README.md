@@ -44,7 +44,7 @@ object** — so a new step that rewrites bytes belongs before `item_create.py`, 
 
 The order also decides whether the labels ship at all. `03`'s `CreateCopy` is what folds `02`'s PAM
 sidecar into the COG's own `GDAL_METADATA` tag; run in the other order the labels would sit in a
-file the S3 sync excludes and geoserv's titiler could not fetch.
+file the S3 sync excludes and the server's titiler could not fetch.
 
 **All three GeoPackages are written here** — `transition_vector.gpkg` since #23, the other two
 since #80, which replaced whole-file copies of the group's bundle with per-item writes. No
@@ -157,10 +157,10 @@ its objects go, and the API must stop serving it before that:
 publish the smaller/replacing collection  ->  pgstac delete  ->  S3 delete
 ```
 
-Get that order wrong and a reload-from-S3 empties the collection. `rtj`'s
-`stac_register-all.sh` reads the bucket `collection.json`, extracts every `rel: item` href,
+Get that order wrong and a reload-from-S3 empties the collection. The reload job,
+managed outside this repo, reads the bucket `collection.json`, extracts every `rel: item` href,
 **`DELETE`s every row of the collection**, and only then fetches each href — one 404 and it
-aborts, having already deleted. rtj's own script records that happening to `stac-dem-bc`. So a
+aborts, having already deleted. Its own script records that happening to `stac-dem-bc`. So a
 window in which `collection.json` links an object you have removed is a window in which any
 reload serves zero items. `item_retract_s3.sh` refuses to open one.
 
@@ -701,6 +701,6 @@ live `collection.json`, and bucket versioning is Suspended — there is no undo.
 a release is the explicit `--allow-retract` flag rather than an env var, for the same reason.
 
 Catalog registration is owned by this repo (`item_register.sh`, `collection_register.sh`,
-`item_unregister.sh`). `rtj` still manages the server itself, and its `stac_register-all.sh` can
+`item_unregister.sh`). The server itself is managed outside this repo, and its reload job can
 reload this collection **from S3** — harmless, because step 3 syncs the JSON before step 4
 registers it, so the bucket and the API always agree.

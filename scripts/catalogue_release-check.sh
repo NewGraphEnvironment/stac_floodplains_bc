@@ -163,7 +163,7 @@ json.dump({"type": "Collection", "stac_version": "1.0.0", "id": coll, "descripti
            "license": "CC-BY-4.0", "extent": {},
            "sci:citation": "fixture citation",
            # rel:item links, because that is what item_create.py writes and what step 5's
-           # bucket read-back and rtj's reload-from-S3 both read. Without them the read-back
+           # bucket read-back and the server's reload-from-S3 both read. Without them the read-back
            # iterated an empty set and reported "all 0 linked item(s) present".
            "links": [{"rel": "item", "href": f"{s3}/aaaa_ch_ff04.json"},
                      {"rel": "item", "href": f"{s3}/bbbb_ch_ff04.json"},
@@ -502,7 +502,7 @@ n_sync_to()    { awk -F'\t' -v d="$1" '$1=="aws" && $3=="sync" && $5==d' "$LOG" 
 n_cp()         { awk -F'\t' -v s="$1" -v d="$2" '$1=="aws" && $3=="cp" && $4==s && $5==d' "$LOG" | grep -c . || true; }
 # The ORDER of the two JSON writes, as line numbers in the shim log. collection.json must be
 # the last JSON object the bucket receives: a sync pass that put it up and then failed would
-# leave it linking items that are not there, and rtj's reload-from-S3 DELETEs the collection
+# leave it linking items that are not there, and the server's reload-from-S3 DELETEs the collection
 # before it discovers that. Nothing else in this harness asserts an ordering, so these two
 # read line numbers rather than counts.
 line_json_sweep() { awk -F'\t' '$1=="aws" && $3=="sync" { for (i=1;i<=NF;i++) if ($i=="--include" && $(i+1)=="*.json") print NR }' "$LOG" | tail -1; }
@@ -1499,7 +1499,7 @@ expect_out "says the delete is permanent" "Refusing without --yes"
 expect_eq "nothing removed" "$(n_rm)" 0
 
 echo "case 22c: an item the bucket collection.json still links is refused"
-# The ordering hazard, and the reason this script exists as a separate step: rtj's
+# The ordering hazard, and the reason this script exists as a separate step: the server's
 # reload-from-S3 DELETEs the collection before it discovers that a linked href 404s.
 python3 -c 'import json,sys
 p = sys.argv[1]; d = json.load(open(p))

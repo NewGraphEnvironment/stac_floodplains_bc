@@ -1,5 +1,5 @@
 #!/bin/bash
-# Unregister (delete) STAC items from pgstac on the geoserv droplet. Sibling to
+# Unregister (delete) STAC items from pgstac on the STAC host. Sibling to
 # item_register.sh — same SSH transport, but deletion has no pypgstac verb so it
 # goes through pgstac SQL (delete_item) inside the db container.
 #

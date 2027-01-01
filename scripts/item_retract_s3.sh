@@ -29,7 +29,7 @@
 #   1. the API must not serve it. Deleting the assets of a LIVE item publishes a catalogue
 #      of dead links.
 #   2. the bucket's collection.json must not link it. This is the ordering hazard, not a
-#      formality: rtj's stac_register-all.sh reloads this collection FROM S3 by reading
+#      formality: the server's reload job reloads this collection FROM S3 by reading
 #      collection.json's rel=item hrefs, and it DELETEs every row of the collection before
 #      it discovers that one href 404s — leaving the collection serving nothing. Its own
 #      script records that happening to stac-dem-bc. So the release (which republishes

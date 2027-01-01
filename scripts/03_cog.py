@@ -9,7 +9,7 @@ This step used to be `03_cog.R`, using terra. It is Python now for one measured 
 (#34/#35): the labels have to travel INSIDE the `.tif`, and only a Raster Attribute Table
 can do that. GDAL 3.12 added RAT-in-`GDAL_METADATA`; terra links GDAL 3.8.5, which predates
 it and pushes the RAT back out to a `.aux.xml` sidecar — a file `catalogue_release.sh`
-excludes from the sync and geoserv's titiler could not fetch anyway
+excludes from the sync and the server's titiler could not fetch anyway
 (`CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.TIF,.tiff"`). Category names are not an
 alternative: GDAL cannot embed those in a GeoTIFF at all, on any version.
 
